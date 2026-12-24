@@ -22,12 +22,13 @@
     <div class="say">
       <h1><span id="s1">A badminton smash lands</span> <b id="num">17 m</b> <span id="s2">away.</span></h1>
       <p id="sub"></p>
+      <p class="sr" id="heard" role="status"></p>
     </div>
     <div class="deck">
       <div class="air">
         <label for="air">Air</label>
         <input id="air" type="range" min="0" max="1000" value="1000" aria-describedby="airOut">
-        <output id="airOut" for="air">all of it</output>
+        <span id="airOut">all of it</span>
       </div>
       <div class="row">
         <button id="drain" class="go">Take the air away</button>
@@ -38,15 +39,15 @@
   </section>
 
   <section class="block why">
-    <h2>The court ends where the air stops the ball</h2>
-    <p>Take the fastest hit on record in each sport, aim it to go as far as it can, and let it fly. The chalk is the size of the field. The flag is where the ball comes down. In eight of the thirteen, the flag is within half a field of the far edge.</p>
-    <p class="live" id="laneNote" role="status"></p>
+    <h2>Most courts end near where the air stops the ball</h2>
+    <p>Take a record hit from each sport, aim it to go as far as it can, and let it fly. The chalk is the size of the field. The flag is where the ball comes down. With all our air, in eight of the thirteen, the flag is within half a field of the far edge.</p>
+    <p class="live" id="laneNote"></p>
     <div id="lanes"></div>
-    <p>The other five have something else keeping the ball in. Squash and jai alai have walls. In volleyball, tennis and table tennis a full-power hit would sail far out, so players have to angle it down or spin it down.</p>
+    <p>The other five need something else to keep the ball in. Squash and jai alai have walls. In volleyball, tennis and table tennis a full-power hit would sail far out, so players have to angle it down or spin it down.</p>
   </section>
 
   <section class="block strobe">
-    <h2>Half a second to answer 565 km/h</h2>
+    <h2>Half a second to cross the court</h2>
     <p>One mark every 20 milliseconds, from the racket to the far end of the court. The first gap is what 565 km/h looks like. The last few move at about 30, the pace of a quick cyclist.</p>
     <canvas id="strobe" role="img"></canvas>
     <p id="strobeNote"></p>
@@ -56,7 +57,7 @@
     <h2>What this leaves out</h2>
     <div class="two">
       <p>Balls here are points with drag that grows with the square of speed. There is no spin, no lift, no wind, and every ball leaves from the ground at its best angle. Real golf balls spin and stay up longer. A real smash is hit downwards, so nobody has sent one 17 metres at 565 km/h.</p>
-      <p>The ball data comes from <a href="https://doi.org/10.1088/1367-2630/16/3/033039">On the size of sports fields</a> by Texier, Cohen, Quéré and Clanet (2014), whose idea this page is about. Their table uses a formula that lands shorter than solving the flight step by step, which is what happens here, so these ranges are 9 to 44 percent longer than theirs. When they filmed a clear, it landed near 9 metres. This model says 10.2.</p>
+      <p>The ball data comes from <a href="https://doi.org/10.1088/1367-2630/16/3/033039">On the size of sports fields</a> by Texier, Cohen, Quéré and Clanet (2014), whose idea this page is about. Their table uses a formula that lands shorter than solving the flight step by step, which is what happens here, so these ranges are 9 to 44 percent longer than theirs. The record speeds are theirs too, apart from badminton, and some may have been beaten since. When they filmed a clear, it landed near 9 metres. This model says 10.2.</p>
       <p>The 565 km/h smash is Satwiksairaj Rankireddy’s, measured in a gymnasium in Japan on 14 April 2023 for <a href="https://www.olympics.com/en/news/fastest-badminton-smash-hit-satwiksairaj-rankireddy-india-guinness-world-record">Guinness World Records</a>. It was a test, not a match.</p>
       <p>On other worlds only the air density and gravity change. The way each ball drags through the air is kept as it is on Earth, which is a guess on Titan and Mars. Landmarks are drawn to their real height, but where they stand is only for scale.</p>
     </div>

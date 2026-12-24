@@ -14,12 +14,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .say { position: absolute; left: clamp(16px, 4vw, 56px); right: 16px; top: clamp(16px, 4svh, 44px); color: var(--on-sky); pointer-events: none; }
 h1 { font: 400 clamp(1.375rem, 2.7vw, 2.375rem)/1.1 Dela, sans-serif; }
 h1 span { display: block; }
-#num { display: block; font-weight: 400; font-size: clamp(5.5rem, min(17vw, 27svh), 15rem); line-height: .98; letter-spacing: -.03em; margin-left: -.03em; white-space: nowrap; }
+#num { display: block; font-weight: 400; font-size: min(21.5vw, 27svh, 15rem); line-height: .98; letter-spacing: -.03em; margin-left: -.03em; white-space: nowrap; }
 #sub { margin-top: 12px; font-weight: 600; font-size: 1.125rem; max-width: 40ch; text-wrap: balance; line-height: 1.35; min-height: 2.7em; }
 .deck { position: absolute; inset: auto 0 0; padding: 0 clamp(16px, 4vw, 56px) clamp(12px, 2svh, 22px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .air { display: grid; grid-template-columns: auto minmax(0, 1fr) 8.5em; align-items: center; gap: 18px; }
 .air label { font: 400 1.5rem/1 Dela, sans-serif; }
-.air output { font-weight: 700; text-align: right; }
+.air #airOut { font-weight: 700; text-align: right; }
 input[type=range] { appearance: none; width: 100%; height: 44px; background: none; cursor: grab; }
 input[type=range]:active { cursor: grabbing; }
 input[type=range]::-webkit-slider-runnable-track { height: 14px; background: linear-gradient(90deg, #060912, #2468a6 45%, #56b8f5); border: 2px solid #fff; border-radius: 8px; }
@@ -28,11 +28,12 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 36px; height:
 input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: var(--yellow); border: 3px solid #000; }
 .row { display: flex; gap: 10px 20px; flex-wrap: wrap; align-items: center; }
 .go { min-height: 52px; padding: 0 22px; border: 0; border-radius: 6px; background: var(--yellow); color: #000; font: 400 1.125rem/1 Dela, sans-serif; transition: transform .2s var(--ease), background .2s; min-width: 13.5em; }
-.go:hover { background: #fff; } .go:active { transform: translateY(2px); }
-.worlds, .sports { display: flex; gap: 4px 6px; overflow-x: auto; scrollbar-width: none; }
+.go:active { transform: translateY(2px); }
+.worlds, .sports { display: flex; gap: 4px 6px; overflow-x: auto; scrollbar-width: none; padding-block: 6px; margin-block: -6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sports { margin-inline: calc(-1 * clamp(16px, 4vw, 56px)); padding-inline: clamp(16px, 4vw, 56px); }
 .worlds button, .sports button { white-space: nowrap; min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: 6px; background: none; font-weight: 650; transition: background .2s, color .2s; }
-.worlds button:hover, .sports button:hover { background: #0003; }
+@media (hover: hover) { .worlds button:hover, .sports button:hover { background: #0003; } .go:hover { background: #ffe37a; } }
 [aria-pressed=true] { background: #fff !important; color: #000 !important; }
 
 .block { padding: clamp(56px, 9vw, 120px) clamp(16px, 4vw, 56px); }
@@ -55,9 +56,10 @@ h2 { font: 400 clamp(2rem, 5.4vw, 4.75rem)/1.02 Dela, sans-serif; letter-spacing
 .end { margin-top: 48px; font-weight: 600; }
 @media (max-width: 760px) {
   .two { grid-template-columns: minmax(0, 1fr); }
-  .air { grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; } .air output { grid-column: 1 / -1; text-align: left; margin-top: -6px; }
+  .air { grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; } .air #airOut { grid-column: 1 / -1; text-align: left; margin-top: -6px; }
   .deck { gap: 8px; } .go { width: 100%; }
   .worlds, .row { max-width: none; } .worlds { margin-inline: -16px; padding-inline: 16px; width: calc(100% + 32px); }
+  .worlds, .sports { mask-image: linear-gradient(90deg, #000 calc(100% - 56px), #0003); }
   .lane { grid-template-columns: 6.6em minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

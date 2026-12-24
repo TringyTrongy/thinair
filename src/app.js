@@ -3,7 +3,6 @@ import { SPORTS, WORLDS, best, speedAfter, G } from './flight.js';
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const HIT = { badminton: 'badminton smash', tabletennis: 'table tennis smash', basketball: 'basketball throw', volleyball: 'volleyball spike', handball: 'handball throw', tennis: 'tennis serve', football: 'football shot', softball: 'softball hit', lacrosse: 'lacrosse shot', baseball: 'baseball hit', squash: 'squash drive', jaialai: 'jai alai throw', golf: 'golf drive' };
-const HOUSE = ['#e4002b', '#ffd321', '#00863f', '#1d3fbf'];
 
 // ---- state ---------------------------------------------------------------
 
@@ -88,7 +87,7 @@ function draw(now) {
     if (a <= 0) continue;
     const x = m.at * span * s;
     cx.globalAlpha = a * 0.24; cx.fillStyle = ink; cx.beginPath(); m.draw(x, px, px); cx.closePath(); cx.fill();
-    cx.globalAlpha = a; if (px > 40) cx.fillText(m.name, x, -px - 9);
+    cx.globalAlpha = a; if (px > 40) { const q = shot.path.reduce((a, b) => (Math.abs(b[1] * s - x) < Math.abs(a[1] * s - x) ? b : a)), hit = Math.abs(q[2] * s - px - 14) < 26 && Math.abs(q[1] * s - x) < 60; cx.fillText(m.name, x, hit ? -q[2] * s - 34 : -px - 9); }
   }
   cx.globalAlpha = 1;
   // ground
@@ -100,6 +99,7 @@ function draw(now) {
   // the field, as fresh lime
   const f = sport.field * s;
   cx.fillStyle = '#ffd321'; cx.fillRect(0, -1, Math.max(3, f), 6);
+  if (f > 90) { cx.font = '700 14px Onest'; cx.textAlign = 'left'; cx.fillText(sport.thing, 0, 48); }
   if (sport.id === 'badminton' && s > 6) { cx.fillStyle = ink; cx.fillRect(f / 2 - 1.5, -1.55 * s, 3, 1.55 * s); }
   // path
   const P = shot.path, T = shot.time, run = Math.min(2.6, 1 + T * 0.35) * 1000;
@@ -120,10 +120,11 @@ function draw(now) {
   if (u < 1 || view !== want || now - t0 - run < 500) ask();
 }
 function flag(x, label, age, ink) {
-  const k = calm.matches ? 1 : 1 - (1 - Math.min(1, Math.max(0, age / 450))) ** 4, h = 74 * k;
-  cx.save(); cx.translate(x, 0); cx.fillStyle = ink; cx.fillRect(-1.5, -h, 3, h);
+  const k = calm.matches ? 1 : 1 - (1 - Math.min(1, Math.max(0, age / 450))) ** 4;
+  cx.save(); cx.translate(x, 0);
   cx.font = '400 17px Dela'; const w = cx.measureText(label).width + 28;
-  const over = left() + x + w > W - 6, m = over ? -1 : 1; // hang it the other way near the edge
+  const over = left() + x + w > W - 6, m = over ? -1 : 1; // near the edge, hang it the other way and above the arc
+  const h = (over ? Math.max(74, Math.min(shot.top * view + 44, clear)) : 74) * k; cx.fillStyle = ink; cx.fillRect(-1.5, -h, 3, h);
   cx.beginPath(); cx.moveTo(1.5 * m, -h); cx.lineTo((1.5 + w * k) * m, -h); cx.lineTo((1.5 + (w - 10) * k) * m, -h + 15); cx.lineTo((1.5 + w * k) * m, -h + 30); cx.lineTo(1.5 * m, -h + 30); cx.closePath();
   cx.fillStyle = '#e4002b'; cx.fill();
   if (k > 0.9) { cx.fillStyle = '#fff'; cx.textAlign = 'left'; cx.fillText(label, over ? -w + 16 : 10, -h + 21); }
@@ -139,37 +140,42 @@ function airWords() {
   if (air > 0.995) return 'all of it';
   const p = air * 100; return `${p < 0.1 ? 'under 0.1' : p < 1 ? p.toFixed(1) : Math.round(p)}% of ours`;
 }
+let speak;
+const away = () => ['mars', 'moon', 'titan'].includes(world.id);
 function tell() {
   $('s1').textContent = `${/^[aeiou]/.test(HIT[sport.id]) ? 'An' : 'A'} ${HIT[sport.id]} lands`;
   $('num').textContent = metres(shot.range);
   const where = world.id === 'earth' ? '' : world.id === 'everest' ? ' on Everest' : ` ${world.id === 'moon' ? 'on the Moon' : world.id === 'mexico' ? 'in Mexico City' : 'on ' + world.name}`;
   $('s2').textContent = `away${where}.`;
-  const kmh = Math.round(sport.vmax * 3.6), size = sport.id === 'golf' ? 'A long hole is about 225 m.' : `The ${sport.thing} is ${sport.field} m long.`;
-  $('sub').textContent = `Hit at ${kmh} km/h, ${size.replace(/^./, (c) => c.toLowerCase()).replace(/^a long/, 'a long')}`.replace('km/h, the', 'km/h. The').replace('km/h, a', 'km/h. A');
+  const kmh = Math.round(sport.vmax * 3.6), many = shot.range / sport.field, size = many > 3 ? `That is ${Math.round(many)} ${sport.thing}${/ch$/.test(sport.thing) ? 'es' : 's'} end to end.` : sport.id === 'golf' ? 'A long hole is about 225 m.' : `The ${sport.thing} is ${sport.field} m long.`;
+  $('sub').textContent = `Hit at ${kmh} km/h, aimed to go as far as it can. ${size}`;
+  clearTimeout(speak); speak = setTimeout(() => { $('heard').textContent = `${$('s1').textContent} ${metres(shot.range)} ${$('s2').textContent} Air: ${airWords()}.`; }, 700);
   $('airOut').textContent = airWords();
-  $('drain').textContent = air === 0 && world.id === 'earth' ? 'Bring the air back' : 'Take the air away';
+  $('drain').textContent = away() ? 'Back to Earth' : air === 0 ? 'Bring the air back' : 'Take the air away';
   $('air').value = Math.round(toPos(air) * 1000); $('air').setAttribute('aria-valuetext', airWords());
   for (const b of $('worlds').children) b.setAttribute('aria-pressed', b.dataset.id === world.id && (world.id !== 'earth' || air === 1));
   for (const b of $('sports').children) b.setAttribute('aria-pressed', b.dataset.id === sport.id);
   cv.setAttribute('aria-label', `Flight of the ball, to scale: ${metres(shot.range)} far, ${metres(shot.top)} high, ${shot.time.toFixed(1)} seconds in the air.`);
 }
-function update(replay) {
+function update(replay, now) {
   shot = best(sport.vmax, sport.vt, { air, g });
   if (replay) t0 = performance.now(); else t0 = -1e6;
-  tell(); lanes(); ask();
+  tell(); if (seen) lanes(); else stale = true; now ? draw(now) : ask();
 }
 const env = () => ({ air, g });
 function setAir(a) { if (world.id !== 'earth') { world = WORLDS[0]; g = world.g; } air = a; }
 $('air').addEventListener('input', (e) => { slide++; setAir(e.target.value >= 999 ? 1 : toAir(e.target.value / 1000)); update(false); });
 $('drain').addEventListener('click', () => {
-  const me = ++slide, from = world.id === 'earth' ? toPos(air) : 1, to = air === 0 && world.id === 'earth' ? 1 : 0;
+  const me = ++slide;
+  if (away()) { setAir(1); return update(true); }
+  const from = toPos(air), to = air === 0 ? 1 : 0;
   if (calm.matches) { setAir(to); return update(false); }
   const s = performance.now(), D = 3200;
   const step = (now) => {
     if (me !== slide) return;
     const t = Math.min(1, (now - s) / D), e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
     const p = from + (to - from) * e;
-    setAir(t >= 1 ? to : toAir(p)); update(t >= 1); draw(now); // same frame as the headline
+    setAir(t >= 1 ? to : toAir(p)); update(t >= 1, now); // same frame as the headline
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -186,7 +192,8 @@ const order = [...SPORTS].sort((a, b) => a.field - b.field), rows = order.map((s
   d.firstChild.textContent = s.name; $('lanes').append(d);
   return { s, field: d.querySelector('.field'), flag: d.querySelector('.flag'), text: d.querySelector('i') };
 });
-let laneSpan = 300;
+let laneSpan = 300, seen = false, stale = true; // thirteen searches a frame is too much for a phone, so only when on screen
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && stale) { stale = false; lanes(); } }, { rootMargin: '200px' }).observe($('lanes'));
 function lanes() {
   const r = rows.map(({ s }) => best(s.vmax, s.vt, env()).range);
   laneSpan = Math.max(240, ...r) * 1.04;
@@ -195,7 +202,7 @@ function lanes() {
     o.flag.classList.toggle('left', r[i] / laneSpan > 0.8); o.text.textContent = metres(r[i]);
   });
   const far = rows[r.indexOf(Math.max(...r))].s, near = rows[r.indexOf(Math.min(...r))].s;
-  $('laneNote').textContent = `${air === 0 ? 'With no air' : air === 1 && world.id === 'earth' ? 'With all our air' : `With ${airWords().replace('% of ours', '% of our air').replace(' times ours', ' times our air')}`}${world.id === 'earth' ? '' : `, in ${world.name === 'Moon' ? 'the Moon' : world.name}’s gravity`}, ${near.name.toLowerCase()} lands shortest at ${metres(Math.min(...r))} and ${far.name.toLowerCase()} goes furthest at ${metres(Math.max(...r))}.`;
+  $('laneNote').textContent = `${air === 0 ? 'With no air' : air === 1 && world.id === 'earth' ? 'With all our air' : `With ${airWords().replace('% of ours', '% of our air').replace(' times ours', ' times our air')}`}${world.id === 'earth' ? '' : { mexico: ', in Mexico City', everest: ', on Everest', moon: ' and the Moon’s gravity', mars: ' and Mars’s gravity', titan: ' and Titan’s gravity' }[world.id]}, ${near.name.toLowerCase()} lands shortest at ${metres(Math.min(...r))} and ${far.name.toLowerCase()} goes furthest at ${metres(Math.max(...r))}.`;
 }
 
 // ---- strobe --------------------------------------------------------------
@@ -210,20 +217,20 @@ function strobe() {
     x.strokeRect(12, y - 2, F * s, 0); x.fillRect(12, y - 14, 3, 26); x.fillRect(12 + F * s - 3, y - 14, 3, 26);
     x.fillRect(12 + F * s / 2 - 1.5, y - 62, 3, 62);
     x.font = '700 16px Onest'; x.textAlign = 'left'; x.fillText(label, 12, y - 82);
-    let last = -99;
+    let last = -99; const small = w < 600, end = F - 1.2;
     for (let i = 0; ; i++) {
       const m = pos(i * dt); if (m > F) break;
-      const px = 12 + m * s;
+      const px = 12 + m * s; if (small && speeds && i % 2 && i > 6) continue;
       x.save(); x.translate(px, y - 36); x.fillStyle = '#ffd321'; // a shuttle seen from the side, cork first
       x.beginPath(); x.arc(5, 0, 5, -1.57, 1.57); x.lineTo(-11, 9); x.lineTo(-11, -9); x.closePath(); x.fill(); x.restore();
-      if (speeds && px - last > 74) { x.fillStyle = '#fff'; x.font = '650 14px Onest'; x.textAlign = i ? 'center' : 'left'; x.fillText(`${Math.round(speedAfter(b.vmax, m, b.vt) * 3.6)}${i ? '' : ' km/h'}`, px, y + 30); last = px + (i ? 0 : 22); }
+      if (speeds && px - last > (small ? 46 : 74) && (m < end || pos((i + (small ? 2 : 1)) * dt) > F)) { x.fillStyle = '#fff'; x.font = '650 14px Onest'; x.textAlign = i ? 'center' : 'left'; x.fillText(`${Math.round(speedAfter(b.vmax, m, b.vt) * 3.6)}${i ? '' : ' km/h'}`, px, y + 30); last = px + (i ? 0 : 22); }
     }
   };
   row(h * 0.4, (t) => L * Math.log(1 + b.vmax * t / L), 'With air', true);
   row(h * 0.9, (t) => b.vmax * t, 'Without air', false);
   const end = Math.round(speedAfter(b.vmax, F, b.vt) * 3.6);
   c.setAttribute('aria-label', `With air the shuttle slows from 565 to ${end} km/h across the court. Without air it does not slow.`);
-  $('strobeNote').textContent = `With air, a flat smash takes ${(cross * 1000).toFixed(0)} ms to cross the court and arrives at ${end} km/h. Without air it would take ${(bare * 1000).toFixed(0)} ms, quicker than anyone can react. The feathers are the reason there is a rally.`;
+  $('strobeNote').textContent = `With air, a flat smash takes ${(cross * 1000).toFixed(0)} ms to cross the court and arrives at ${end} km/h. Without air it would take ${(bare * 1000).toFixed(0)} ms, and no time to react. A player 9 m away gets ${((L / b.vmax) * (Math.exp(9 / L) - 1) * 1000).toFixed(0)} ms with air and ${(9 / b.vmax * 1000).toFixed(0)} ms without.`;
 }
 
 addEventListener('resize', () => { size(); view = fit(); ask(); strobe(); });
